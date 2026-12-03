@@ -172,3 +172,18 @@ h1 .hl{background:linear-gradient(100deg,var(--deck),var(--deck2));-webkit-backg
   .nav{flex-wrap:wrap} .nav .big{flex:1;padding:14px 10px} .nav .grow{display:none}
   .keys{display:none}
 }
+
+/* ---------- Karten löschen ---------- */
+.nav .del{font-size:16px;padding:8px 12px}
+.item-actions{display:flex;justify-content:flex-end;padding:0 14px 12px}
+.item-actions .del{font-size:12.5px;color:var(--again)}
+.hidden-toggle{margin-top:22px}
+.hidden-list{margin-top:10px}
+.item.gone{opacity:.75;border-left-style:dashed}
+.gone-row{display:flex;gap:12px;align-items:center;padding:12px 16px}
+.gone-row .qt{flex:1;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);opacity:0;
+  display:flex;gap:14px;align-items:center;padding:12px 14px 12px 18px;border-radius:16px;background:#1f1b2e;color:#fff;
+  font-weight:600;font-size:14.5px;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(0,0,0,.55);transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .2s;z-index:50}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast button{border:none;border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer;background:#ffd43b;color:#1f1b2e}

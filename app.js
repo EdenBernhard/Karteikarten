@@ -35,6 +35,22 @@
     get(id) { try { return JSON.parse(localStorage.getItem("kk:" + id) || "{}") || {}; } catch (e) { return {}; } },
     set(id, v) { try { localStorage.setItem("kk:" + id, JSON.stringify(v)); } catch (e) { } }
   };
+  // Gelöschte (ausgeblendete) Karten pro Stapel – die Karten selbst bleiben in der JSON-Datei, sind nur für dich weg.
+  const hiddenStore = {
+    get(id) { try { return new Set(JSON.parse(localStorage.getItem("kk-hidden:" + id) || "[]")); } catch (e) { return new Set(); } },
+    set(id, set) { try { if (set.size) localStorage.setItem("kk-hidden:" + id, JSON.stringify([...set])); else localStorage.removeItem("kk-hidden:" + id); } catch (e) { } }
+  };
+
+  // kleine Meldung unten mit optionaler Aktion (z. B. „Rückgängig“)
+  let toastTimer = null;
+  function toast(msg, actionLabel, action) {
+    let t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.innerHTML = `<span>${esc(msg)}</span>${actionLabel ? `<button>${esc(actionLabel)}</button>` : ""}`;
+    if (actionLabel) t.querySelector("button").onclick = () => { t.classList.remove("show"); action(); };
+    t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
+  }
 
   async function getJSON(url) {
     const r = await fetch(url, { cache: "no-cache" });
@@ -86,15 +102,17 @@
     for (const meta of idx) {
       try {
         const d = await loadDeck(meta);
-        const p = store.get(meta.id);
-        const g = d.cards.filter(c => p[c.id] === "good").length;
-        const a = d.cards.filter(c => p[c.id] === "again").length;
+        const p = store.get(meta.id), hid = hiddenStore.get(meta.id);
+        const cards = d.cards.filter(c => !hid.has(c.id));
+        const g = cards.filter(c => p[c.id] === "good").length;
+        const a = cards.filter(c => p[c.id] === "again").length;
         const el = app.querySelector(`.deck[data-id="${CSS.escape(meta.id)}"]`);
         if (!el) continue;
-        el.querySelector(".pct").innerHTML = `${Math.round(g / d.cards.length * 100)}<small>% gewusst</small>`;
-        el.querySelector(".meta").textContent = `${d.cards.length} Karten · ${a} zum Wiederholen`;
-        el.querySelector(".bg").style.width = (g / d.cards.length * 100) + "%";
-        el.querySelector(".ba").style.width = (a / d.cards.length * 100) + "%";
+        const n = cards.length || 1;
+        el.querySelector(".pct").innerHTML = `${Math.round(g / n * 100)}<small>% gewusst</small>`;
+        el.querySelector(".meta").textContent = `${cards.length} Karten · ${a} zum Wiederholen`;
+        el.querySelector(".bg").style.width = (g / n * 100) + "%";
+        el.querySelector(".ba").style.width = (a / n * 100) + "%";
       } catch (e) { /* Kachel bleibt ohne Zahlen */ }
     }
   }
@@ -105,12 +123,14 @@
     const topicOf = id => topics.find(t => t.id === id) || { id, label: id, color: "var(--muted)" };
     let progress = store.get(deck.meta.id);
     const save = () => store.set(deck.meta.id, progress);
+    const hidden = hiddenStore.get(deck.meta.id);
+    const saveHidden = () => hiddenStore.set(deck.meta.id, hidden);
 
     const S = {
       mode: "learn",
       active: new Set(topics.map(t => t.id)),
       onlyOpen: false,
-      deck: [], idx: 0, flipped: false, query: "", streak: 0
+      deck: [], idx: 0, flipped: false, query: "", streak: 0, showHidden: false
     };
     setTheme(deck.meta);
 
@@ -136,7 +156,29 @@
       draw();
     });
 
-    function pool() { return deck.cards.filter(c => S.active.has(c.topic)); }
+    function pool() { return deck.cards.filter(c => S.active.has(c.topic) && !hidden.has(c.id)); }
+
+    // Karte löschen (= für dich ausblenden) und wiederherstellen
+    function hideCard(c) {
+      hidden.add(c.id); saveHidden();
+      const i = S.deck.indexOf(c);
+      if (i >= 0) { S.deck.splice(i, 1); if (i < S.idx) S.idx--; }
+      S.flipped = false;
+      filters();
+      if (S.mode === "learn") drawCard(); else fillList();
+      toast("Karte gelöscht", "Rückgängig", () => restoreCard(c, i));
+    }
+    function restoreCard(c, at) {
+      if (!hidden.delete(c.id)) return;
+      saveHidden();
+      if (S.active.has(c.topic) && !S.deck.includes(c) && !(S.onlyOpen && progress[c.id] === "good")) {
+        const i = at >= 0 ? Math.min(at, S.deck.length) : S.deck.length;
+        S.deck.splice(i, 0, c);
+        if (S.mode === "learn") S.idx = i;
+      }
+      filters();
+      if (S.mode === "learn") drawCard(); else fillList();
+    }
 
     function stats() {
       const p = pool();
@@ -162,7 +204,7 @@
       };
       mk("Alle", all, () => { S.active = new Set(topics.map(t => t.id)); rebuild(); });
       topics.forEach(t => {
-        const n = deck.cards.filter(c => c.topic === t.id).length;
+        const n = deck.cards.filter(c => c.topic === t.id && !hidden.has(c.id)).length;
         mk(`${t.label} (${n})`, !all && S.active.has(t.id), () => {
           if (all) S.active = new Set([t.id]);
           else if (S.active.has(t.id)) { S.active.delete(t.id); if (!S.active.size) S.active = new Set(topics.map(x => x.id)); }
@@ -197,11 +239,12 @@
           <button class="big flip" id="btnFlip">Umdrehen</button>
           <button class="big good" id="btnGood">Gewusst</button>
           <span class="grow"></span>
+          <button class="btn-ghost del" id="del" title="Karte löschen (Entf)" aria-label="Karte löschen">🗑</button>
           <button class="btn-ghost" id="prev" aria-label="Vorherige Karte">←</button>
           <span class="pos" id="pos"></span>
           <button class="btn-ghost" id="next" aria-label="Nächste Karte">→</button>
         </div>
-        <p class="keys"><kbd>Leertaste</kbd> umdrehen · <kbd>1</kbd> nochmal · <kbd>2</kbd> gewusst · <kbd>←</kbd> <kbd>→</kbd> blättern</p>`;
+        <p class="keys"><kbd>Leertaste</kbd> umdrehen · <kbd>1</kbd> nochmal · <kbd>2</kbd> gewusst · <kbd>←</kbd> <kbd>→</kbd> blättern · <kbd>Entf</kbd> Karte löschen</p>`;
       $("#onlyOpen").onchange = e => { S.onlyOpen = e.target.checked; rebuild(); };
       $("#shuffle").onclick = () => { shuffleArr(S.deck); S.idx = 0; S.flipped = false; drawCard(); };
       const rb = $("#reset");
@@ -214,6 +257,7 @@
       $("#btnGood").onclick = () => rate("good");
       $("#btnAgain").onclick = () => rate("again");
       $("#prev").onclick = () => go(-1);
+      $("#del").onclick = delCurrent;
       $("#next").onclick = () => go(1);
       drawCard();
     }
@@ -223,7 +267,7 @@
       const st = $("#stage");
       if (!st) return;
       const has = S.deck.length > 0 && S.idx < S.deck.length;
-      ["#btnAgain", "#btnFlip", "#btnGood", "#prev", "#next"].forEach(s => $(s).disabled = !has);
+      ["#btnAgain", "#btnFlip", "#btnGood", "#prev", "#next", "#del"].forEach(s => $(s).disabled = !has);
       if (!has) {
         st.innerHTML = `<div class="done"><h2>${S.deck.length ? "Stapel durch! 🎉" : (S.onlyOpen ? "Alles gewusst! 🎉" : "Keine Karten")}</h2>
           <p class="sub">${S.onlyOpen ? "Keine offenen Karten in dieser Auswahl." : "Misch neu oder wähle andere Themen."}</p>
@@ -248,6 +292,8 @@
       });
       $("#pos").textContent = `${S.idx + 1} / ${S.deck.length}`;
     }
+
+    function delCurrent() { if (S.deck.length && S.idx < S.deck.length) { hideCard(S.deck[S.idx]); if (S.idx >= S.deck.length) S.idx = Math.max(0, S.deck.length - 1), drawCard(); } }
 
     function flip() { if (!S.deck.length || S.idx >= S.deck.length) return; S.flipped = !S.flipped; $("#card")?.classList.toggle("flipped", S.flipped); }
     function go(d) { if (!S.deck.length) return; S.idx = Math.min(Math.max(S.idx + d, 0), S.deck.length - 1); S.flipped = false; drawCard(); }
@@ -292,7 +338,7 @@
 
     // ----- list mode -----
     function drawList() {
-      view.innerHTML = `<input class="search" id="q" type="search" placeholder="In Fragen und Antworten suchen …" value="${esc(S.query)}"><div class="list" id="list"></div>`;
+      view.innerHTML = `<input class="search" id="q" type="search" placeholder="In Fragen und Antworten suchen …" value="${esc(S.query)}"><div class="list" id="list"></div><div id="hiddenBox"></div>`;
       const q = $("#q");
       q.oninput = () => { S.query = q.value; fillList(); };
       fillList();
@@ -301,14 +347,27 @@
       const terms = S.query.toLowerCase().split(/\s+/).filter(Boolean);
       const items = pool().filter(c => terms.every(t => c.text.includes(t)));
       const list = $("#list");
-      if (!items.length) { list.innerHTML = `<p class="empty">Keine Karte gefunden.</p>`; return; }
+      if (!items.length) { list.innerHTML = `<p class="empty">Keine Karte gefunden.</p>`; drawHidden(); return; }
       list.innerHTML = items.map(c => {
         const t = topicOf(c.topic);
         const s = progress[c.id] === "good" ? "gewusst" : progress[c.id] === "again" ? "nochmal" : "";
         const cls = progress[c.id] === "good" ? "good" : progress[c.id] === "again" ? "again" : "";
-        return `<details class="item" style="--t:${esc(t.color)}"><summary><span class="qt">${c.q}</span>${s ? `<span class="st ${cls}">${s}</span>` : ""}</summary><div class="a">${c.a}</div></details>`;
+        return `<details class="item" style="--t:${esc(t.color)}"><summary><span class="qt">${c.q}</span>${s ? `<span class="st ${cls}">${s}</span>` : ""}</summary><div class="a">${c.a}</div><div class="item-actions"><button class="btn-ghost del" data-id="${esc(c.id)}">🗑 Karte löschen</button></div></details>`;
       }).join("");
       math(list);
+      list.querySelectorAll(".del").forEach(b => b.onclick = () => hideCard(deck.cards.find(c => c.id === b.dataset.id)));
+      drawHidden();
+    }
+
+    function drawHidden() {
+      const box = $("#hiddenBox"); if (!box) return;
+      const gone = deck.cards.filter(c => hidden.has(c.id));
+      if (!gone.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<button class="btn-ghost hidden-toggle" id="hidTog">${S.showHidden ? "▾" : "▸"} Gelöschte Karten (${gone.length})</button>` +
+        (S.showHidden ? `<div class="list hidden-list">${gone.map(c => `<div class="item gone" style="--t:${esc(topicOf(c.topic).color)}"><div class="gone-row"><span class="qt">${c.q}</span><button class="btn-ghost restore" data-id="${esc(c.id)}">Wiederherstellen</button></div></div>`).join("")}</div>` : "");
+      $("#hidTog").onclick = () => { S.showHidden = !S.showHidden; drawHidden(); };
+      box.querySelectorAll(".restore").forEach(b => b.onclick = () => restoreCard(deck.cards.find(c => c.id === b.dataset.id), -1));
+      math(box);
     }
 
     // keyboard (only while this deck is shown)
@@ -320,6 +379,7 @@
       else if (e.key === "ArrowLeft") go(-1);
       else if (e.key === "1") rate("again");
       else if (e.key === "2") rate("good");
+      else if (e.key === "Delete") delCurrent();
     };
     document.addEventListener("keydown", onKey);
 
