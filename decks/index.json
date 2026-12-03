@@ -3,7 +3,7 @@
     "id": "wan",
     "file": "wan.json",
     "title": "Weitverkehrsnetze (WAN)",
-    "subtitle": "Sessions 1–4 · Glasfaser, MPLS, EVPN, BGP, SD-WAN, ZTNA, SASE",
+    "subtitle": "Sessions 1–4 · Glasfaser, MPLS, EVPN, BGP, SD-WAN, ZTNA",
     "color": "#6741d9",
     "color2": "#4c6ef5"
   },

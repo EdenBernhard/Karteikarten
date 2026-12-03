@@ -34,7 +34,7 @@
   },
   {
    "id": "zt",
-   "label": "S4 ZTNA & SASE",
+   "label": "S4 ZTNA",
    "color": "#15aabf"
   }
  ],
@@ -558,36 +558,6 @@
    "topic": "zt",
    "q": "Wie verhalten sich ZTNA und SD-WAN zueinander?",
    "a": "<p>Sie ergänzen sich: <b>SD-WAN</b> optimiert die Transportwege, <b>ZTNA</b> regelt den Zugriff auf Anwendungen.</p><p>ZTNA ersetzt viele Remote-VPN-Szenarien, aber nicht jedes Site-to-Site-VPN. Grenzen: Abhängigkeit von der ZTNA-Plattform, sorgfältige Richtlinienplanung.</p>"
-  },
-  {
-   "topic": "zt",
-   "q": "SASE = ? (Formel)",
-   "a": "<p><b>SASE = SD-WAN + SSE</b></p><ul><li><b>SD-WAN:</b> Netzwerk, Konnektivität, Pfadsteuerung</li><li><b>SSE (Security Service Edge):</b> cloudbasierte Sicherheitsfunktionen</li></ul><p>SASE ist ein <b>Architekturkonzept</b>, kein einzelnes Produkt.</p>"
-  },
-  {
-   "topic": "zt",
-   "q": "Welche vier Sicherheitsfunktionen bündelt SSE?",
-   "a": "<ul><li><b>SWG</b> (Secure Web Gateway): Web-Filterung, Malwareschutz, TLS-Inspection</li><li><b>CASB</b> (Cloud Access Security Broker): Kontrolle von SaaS, Datenschutz, Schatten-IT</li><li><b>FWaaS</b> (Firewall as a Service): Firewall inkl. IPS/IDS aus der Cloud</li><li><b>ZTNA</b>: kontextabhängiger Zugriff auf Anwendungen</li></ul><p>Dazu oft DLP.</p>"
-  },
-  {
-   "topic": "zt",
-   "q": "Wie ist eine SASE-Architektur aufgebaut? Welche Rolle spielen PoPs?",
-   "a": "<p>Niederlassungen (per SD-WAN) sowie Homeoffice, mobile und externe Nutzer (per ZTNA) verbinden sich verschlüsselt mit dem <b>nächstgelegenen PoP</b> (Point of Presence) der SASE-Cloud.</p><p>Dort wirken alle Sicherheitsfunktionen; dann geht der Verkehr direkt zu Internet, SaaS, Rechenzentrum oder IaaS.</p>"
-  },
-  {
-   "topic": "zt",
-   "q": "Traditionelle Sicherheitsarchitektur vs. SASE?",
-   "a": "<table><tr><th>Traditionell</th><th>SASE</th></tr>\n<tr><td>gesamter Verkehr per VPN/MPLS zum Rechenzentrum (Backhauling)</td><td>direkter Weg zum nächsten PoP</td></tr>\n<tr><td>hohe Latenz bei Cloud/SaaS</td><td>geringere Latenz</td></tr>\n<tr><td>getrennte Geräte und Anbieter</td><td>eine Plattform, zentrale Richtlinien</td></tr>\n<tr><td>Hardware mit Skalierungsgrenzen</td><td>cloud-native, weltweit skalierbar</td></tr></table>"
-  },
-  {
-   "topic": "zt",
-   "q": "Welche drei Probleme löst SASE – und wo liegen seine Grenzen?",
-   "a": "<p><b>Löst:</b> Komplexität (viele getrennte Lösungen), Remote- und Cloud-Arbeit (Perimeter passt nicht mehr), Skalierung (Hardware-Grenzen).</p><p><b>Grenzen:</b> Performance hängt von PoP-Nähe und Routing ab; ersetzt nicht automatisch alle Sicherheitslösungen im Rechenzentrum.</p>"
-  },
-  {
-   "topic": "zt",
-   "q": "SD-WAN vs. SSE vs. SASE: Fokus und Einsatzort?",
-   "a": "<table><tr><th></th><th>Fokus</th><th>Einsatzort</th></tr>\n<tr><td>SD-WAN</td><td>Netzwerk, Pfadsteuerung, Performance</td><td>WAN Edge am Standort</td></tr>\n<tr><td>SSE</td><td>Sicherheit für Internet, SaaS, private Apps</td><td>global verteilte Cloud-PoPs</td></tr>\n<tr><td>SASE</td><td>beides integriert</td><td>Edge + Cloud-PoPs</td></tr></table>"
   }
  ]
 }
