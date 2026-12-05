@@ -5,7 +5,8 @@
     "title": "Weitverkehrsnetze (WAN)",
     "subtitle": "Sessions 1–4 · Glasfaser, MPLS, EVPN, BGP, SD-WAN, ZTNA",
     "color": "#6741d9",
-    "color2": "#4c6ef5"
+    "color2": "#4c6ef5",
+    "overview": "wan-overview.html"
   },
   {
     "id": "funk",

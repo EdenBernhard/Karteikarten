@@ -1,0 +1,110 @@
+<div class="ov">
+  <p class="ov-lead"><b>Das Muster von Session 3:</b> Jede Generation löst die Skalierungs- oder Automatisierungsgrenze der vorherigen. Zwei Entwicklungslinien laufen dabei in <b>EVPN</b> zusammen: die MPLS-Linie der Provider und die IP-Overlay-Linie aus dem Rechenzentrum.</p>
+
+  <h2 class="ov-h">Stammbaum</h2>
+  <p class="ov-legend"><span class="ov-tag ok">löst</span> Problem des Vorgängers · <span class="ov-tag lim">Grenze</span> die der Nachfolger angeht</p>
+
+  <div class="ov-tree">
+    <div class="ov-node ov-start">
+      <div class="ov-kicker">Ausgangslage · Session 1</div>
+      <h3>Frame Relay, ATM, SDH &amp; IP-Routing hop-by-hop</h3>
+      <p class="ov-lim"><span class="ov-tag lim">Grenze</span> teure, starre Leitungen; IP-Lookup an jedem Hop, keine Pfadsteuerung, VPNs und QoS schwer umsetzbar</p>
+    </div>
+    <div class="ov-arrow" aria-hidden="true"></div>
+
+    <div class="ov-lanes">
+      <div class="ov-lane" style="--l:#4c6ef5">
+        <div class="ov-lane-h">MPLS-Linie <small>Provider-Netze</small></div>
+
+        <div class="ov-node">
+          <div class="ov-step">1</div>
+          <h3>MPLS <small>Layer 2.5</small></h3>
+          <p><span class="ov-tag ok">löst</span> Pfad wird einmal am Rand (LER) entschieden, im Core nur noch Label-Swap; Traffic Engineering, QoS (TC-Bits), Label-Stack für VPNs</p>
+          <p class="ov-lim"><span class="ov-tag lim">Grenze</span> ist nur Transport (LSP) – Kunden-Layer-2 braucht einen Dienst obendrauf</p>
+        </div>
+        <div class="ov-arrow" aria-hidden="true"></div>
+
+        <div class="ov-node">
+          <div class="ov-step">2</div>
+          <h3>VPWS <small>AToM / Pseudowire</small></h3>
+          <p><span class="ov-tag ok">löst</span> beliebiges L2 (Ethernet, PPP, HDLC, FR, ATM) als „virtueller Draht“ durch den MPLS-Core – Ersatz für Mietleitung und FR-PVC</p>
+          <p class="ov-lim"><span class="ov-tag lim">Grenze</span> nur Punkt-zu-Punkt; viele Standorte = viele einzelne Drähte</p>
+        </div>
+        <div class="ov-arrow" aria-hidden="true"></div>
+
+        <div class="ov-node">
+          <div class="ov-step">3</div>
+          <h3>VPLS <small>virtueller Switch</small></h3>
+          <p><span class="ov-tag ok">löst</span> Multipoint: VSI pro PE, Full Mesh aus Pseudowires, MAC-Learning, Split Horizon gegen Loops</p>
+          <p class="ov-lim"><span class="ov-tag lim">Grenze</span> MAC-Learning per Flooding, Full-Mesh-Aufwand, kein natives Multihoming (nur STP/MC-LAG), viel manuelle Konfiguration</p>
+        </div>
+
+        <div class="ov-side">
+          <b>Seitenzweig L3VPN:</b> statt L2 wird IP geroutet – VRF pro Kunde, Signalisierung per MP-BGP, kein MAC-Learning.
+        </div>
+      </div>
+
+      <div class="ov-lane" style="--l:#15aabf">
+        <div class="ov-lane-h">Overlay-Linie <small>über beliebiges IP</small></div>
+
+        <div class="ov-node">
+          <div class="ov-step">A</div>
+          <h3>GRE <small>RFC 2784</small></h3>
+          <p><span class="ov-tag ok">löst</span> kapselt L2/L3 in IP – Tunnel über jedes IP-Netz, einfach und universell</p>
+          <p class="ov-lim"><span class="ov-tag lim">Grenze</span> keine Tenant-ID, kein MAC-Learning, nur Punkt-zu-Punkt</p>
+        </div>
+        <div class="ov-arrow" aria-hidden="true"></div>
+
+        <div class="ov-node">
+          <div class="ov-step">B</div>
+          <h3>VXLAN <small>UDP 4789</small></h3>
+          <p><span class="ov-tag ok">löst</span> Mandanten per 24-Bit-VNI (~16 Mio. Netze), Multipoint über VTEPs – das erste echte Cloud-Overlay</p>
+          <p class="ov-lim"><span class="ov-tag lim">Grenze</span> keine eigene Control Plane – lernt MACs ebenfalls per Flooding</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ov-merge" aria-hidden="true"><span></span><span></span></div>
+
+    <div class="ov-node ov-hero">
+      <div class="ov-step">4</div>
+      <h3>EVPN <small>BGP-Control-Plane für Ethernet</small></h3>
+      <p><span class="ov-tag ok">löst</span> die gemeinsame Grenze beider Linien – das Flooding: MAC/IP werden per MP-BGP verteilt (Route Type 2). Dazu Auto-Discovery statt Full Mesh, Multihoming mit ESI + Designated Forwarder (Failover &lt; 1 s), ARP-Suppression (bis 90 % weniger ARP)</p>
+      <p>Data Plane frei wählbar: <b>EVPN over MPLS</b> (Provider) oder <b>EVPN over VXLAN</b> (Rechenzentrum, Cloud) – auch NVGRE, Geneve</p>
+      <p class="ov-lim"><span class="ov-tag lim">Grenze</span> Dienste werden noch Gerät für Gerät konfiguriert</p>
+    </div>
+    <div class="ov-arrow" aria-hidden="true"></div>
+
+    <div class="ov-node">
+      <div class="ov-step">5</div>
+      <h3>SD-Integration <small>SDN, Netconf/YANG, MEF LSO</small></h3>
+      <p><span class="ov-tag ok">löst</span> manuelle CLI-Provisionierung und verteilte Steuerlogik: zentraler Controller, YANG-Modelle per Netconf, Lifecycle-Orchestrierung über offene APIs – „L2 as a Service“</p>
+      <p class="ov-next">→ führt zu SD-WAN in Session 4</p>
+    </div>
+  </div>
+
+  <h2 class="ov-h">Vergleich auf einen Blick</h2>
+  <div class="ov-scroll">
+    <table class="ov-table">
+      <thead><tr><th></th><th>MPLS</th><th>VPWS</th><th>VPLS</th><th>L3VPN</th><th>GRE</th><th>VXLAN</th><th>EVPN</th></tr></thead>
+      <tbody>
+        <tr><th>Art</th><td>Transport (LSP)</td><td>L2-Dienst</td><td>L2-Dienst</td><td>L3-Dienst</td><td>Tunnel</td><td>L2-Overlay</td><td>Control Plane für L2/L3</td></tr>
+        <tr><th>Topologie</th><td>unidirektionale Pfade</td><td>Punkt-zu-Punkt</td><td>Multipoint</td><td>Multipoint (Routing)</td><td>Punkt-zu-Punkt</td><td>Multipoint</td><td>Multipoint</td></tr>
+        <tr><th>Kapselung / Kennung</th><td>Label 20 Bit</td><td>Transport- + VC-Label</td><td>Transport- + VC-Label, VSI</td><td>Transport- + VPN-Label, VRF</td><td>GRE-Header in IP</td><td>UDP 4789, VNI 24 Bit</td><td>MPLS oder VXLAN (EVI, RD, RT)</td></tr>
+        <tr><th>Control Plane</th><td>LDP / RSVP-TE</td><td>LDP</td><td>LDP oder BGP</td><td>MP-BGP</td><td>keine</td><td>keine</td><td>MP-BGP</td></tr>
+        <tr><th>MAC-Learning</th><td>–</td><td>nein</td><td>Data Plane (Flooding)</td><td>nein</td><td>nein</td><td>Data Plane (Flooding)</td><td>Control Plane (Type 2)</td></tr>
+        <tr><th>Multihoming</th><td>– (Pfadschutz per FRR)</td><td>–</td><td>STP, MC-LAG</td><td>–</td><td>–</td><td>–</td><td>ESI + DF</td></tr>
+        <tr><th>Typischer Einsatz</th><td>Provider-Core</td><td>Standort-Kopplung, Ersatz für Mietleitungen</td><td>Metro, Enterprise-LAN-Kopplung</td><td>Unternehmens-VPN</td><td>einfache Tunnel, VPN-Backup</td><td>Rechenzentrum, Cloud</td><td>Provider, DC, Campus – VPLS-Nachfolger</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="ov-h">Merksätze</h2>
+  <ul class="ov-list">
+    <li><b>MPLS</b> ist der Transport, <b>VPWS/VPLS/L3VPN</b> sind Dienste darauf – erkennbar am Label-Stack: äußeres Label = Transport, inneres = Dienst.</li>
+    <li><b>VPWS → VPLS:</b> vom Draht zum Switch (Punkt-zu-Punkt → Multipoint).</li>
+    <li><b>GRE → VXLAN:</b> vom Tunnel zum mandantenfähigen Overlay (VNI).</li>
+    <li><b>VPLS und VXLAN</b> haben dieselbe Schwäche – Flooding. <b>EVPN</b> behebt sie für beide und ist deshalb ihr gemeinsamer Nachfolger.</li>
+    <li><b>Underlay</b> = MPLS- oder IP-Backbone, <b>Overlay</b> = VXLAN/EVPN-Netze darüber; die Steuerung wandert von den PEs in BGP und dann in den Controller.</li>
+  </ul>
+</div>

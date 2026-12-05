@@ -145,6 +145,7 @@
       <div class="modes" role="group" aria-label="Ansicht">
         <button data-mode="learn" aria-pressed="true">Lernen</button>
         <button data-mode="list" aria-pressed="false">Alle Karten</button>
+        ${deck.meta.overview ? `<button data-mode="overview" aria-pressed="false">Übersicht</button>` : ""}
       </div>
       <div class="filters" id="filters" role="group" aria-label="Themen filtern"></div>
       <div id="view"></div>`;
@@ -222,7 +223,27 @@
     }
     function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
 
-    function draw() { S.mode === "learn" ? drawLearn() : drawList(); stats(); }
+    function draw() {
+      $("#filters").hidden = S.mode === "overview";
+      if (S.mode === "overview") return drawOverview();
+      S.mode === "learn" ? drawLearn() : drawList(); stats();
+    }
+
+    // ----- overview (optionale HTML-Seite pro Stapel, z. B. Stammbaum der Technologien) -----
+    let overviewHTML = null;
+    async function drawOverview() {
+      if (overviewHTML === null) {
+        view.innerHTML = `<p class="empty">Übersicht lädt …</p>`;
+        try {
+          const r = await fetch("/decks/" + deck.meta.overview, { cache: "no-cache" });
+          if (!r.ok) throw new Error(r.status);
+          overviewHTML = await r.text();
+        } catch (e) { view.innerHTML = `<p class="empty">Übersicht konnte nicht geladen werden.</p>`; return; }
+      }
+      if (S.mode !== "overview") return;
+      view.innerHTML = overviewHTML;
+      math(view);
+    }
 
     // ----- learn mode -----
     function drawLearn() {
