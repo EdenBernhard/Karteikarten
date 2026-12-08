@@ -178,6 +178,7 @@ h1 .hl{background:linear-gradient(100deg,var(--deck),var(--deck2));-webkit-backg
 .item-actions{display:flex;justify-content:flex-end;padding:0 14px 12px}
 .item-actions .del{font-size:12.5px;color:var(--again)}
 .hidden-toggle{margin-top:22px}
+.copy-hidden{margin-top:10px}
 .hidden-list{margin-top:10px}
 .item.gone{opacity:.75;border-left-style:dashed}
 .gone-row{display:flex;gap:12px;align-items:center;padding:12px 16px}

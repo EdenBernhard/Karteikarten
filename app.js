@@ -386,7 +386,15 @@
       if (!gone.length) { box.innerHTML = ""; return; }
       box.innerHTML = `<button class="btn-ghost hidden-toggle" id="hidTog">${S.showHidden ? "▾" : "▸"} Gelöschte Karten (${gone.length})</button>` +
         (S.showHidden ? `<div class="list hidden-list">${gone.map(c => `<div class="item gone" style="--t:${esc(topicOf(c.topic).color)}"><div class="gone-row"><span class="qt">${c.q}</span><button class="btn-ghost restore" data-id="${esc(c.id)}">Wiederherstellen</button></div></div>`).join("")}</div>` : "");
+      if (S.showHidden) box.querySelector(".hidden-list").insertAdjacentHTML("afterend", `<button class="btn-ghost copy-hidden" id="hidCopy">📋 Liste kopieren</button>`);
       $("#hidTog").onclick = () => { S.showHidden = !S.showHidden; drawHidden(); };
+      const cp = $("#hidCopy");
+      if (cp) cp.onclick = () => {
+        const text = JSON.stringify({ deck: deck.meta.id, cards: gone.map(c => ({ id: c.id, q: strip(c.q).trim() })) }, null, 1);
+        const done = () => toast("Liste kopiert");
+        const fallback = () => { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("Kopieren fehlgeschlagen"); } ta.remove(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+      };
       box.querySelectorAll(".restore").forEach(b => b.onclick = () => restoreCard(deck.cards.find(c => c.id === b.dataset.id), -1));
       math(box);
     }
