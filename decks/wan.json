@@ -51,26 +51,6 @@
   },
   {
    "topic": "s1",
-   "q": "Frame Relay: Wie funktioniert es, und warum hat es weniger Overhead als X.25?",
-   "a": "<ul><li>paketvermittelt, variable Rahmenlänge</li><li>virtuelle Verbindungen (PVC/SVC), gekennzeichnet durch <b>DLCI</b></li><li>56 kbit/s bis wenige Mbit/s</li></ul><p><b>Weniger Overhead:</b> Die Fehlerkorrektur wanderte vom Netz ins Endgerät.</p><p>Ab 2000 von MPLS/IP-VPN abgelöst.</p>"
-  },
-  {
-   "topic": "s1",
-   "q": "ATM: Wie groß ist eine Zelle, und womit wird adressiert?",
-   "a": "<p>Feste <b>53-Byte-Zellen</b>: 48 Byte Payload + 5 Byte Header.</p><p>Verbindungsorientiert mit <b>VPI/VCI</b> (Virtual Path / Virtual Channel Identifier).</p><p>QoS-Klassen: CBR, VBR, ABR, UBR.</p>"
-  },
-  {
-   "topic": "s1",
-   "q": "Was ist der Vorteil und der Nachteil der festen ATM-Zellgröße?",
-   "a": "<p><b>Vorteil:</b> geringe, vorhersagbare Latenz, Hardware-Switching ist einfach.</p><p><b>Nachteil:</b> komplex und teuer; bei großen Paketen viel Header-Overhead („Cell Tax“). Heute von IP/MPLS und Carrier Ethernet verdrängt.</p>"
-  },
-  {
-   "topic": "s1",
-   "q": "SONET und SDH: Was ist das, und was ist der Unterschied?",
-   "a": "<p>Synchrones, hierarchisches Multiplexing über Glasfaser; tragende Transportebene bis in die 2000er.</p><ul><li><b>SONET</b> = ANSI, Nordamerika</li><li><b>SDH</b> = ITU-T, international</li></ul><p>Ringtopologie mit Schutzschaltung in <b>50 ms</b>. Später durch IP/MPLS und OTN ersetzt.</p>"
-  },
-  {
-   "topic": "s1",
    "q": "Was macht ein WAN-Multiplexer?",
    "a": "<p>Er bündelt mehrere Datenströme auf <b>eine</b> physische Leitung und trennt sie am Ziel wieder (Demultiplexing).</p>"
   },
@@ -111,18 +91,8 @@
   },
   {
    "topic": "s2",
-   "q": "OS1 vs. OS2?",
-   "a": "<ul><li><b>OS1</b> ≈ G.652A/B, ~1 dB/km, für Gebäude</li><li><b>OS2</b> ≈ G.652C/D (Low Water Peak), &lt; 0,4 dB/km, für Außen- und Fernleitungen, heute Standard</li></ul><p>Beide brauchen Laser als Lichtquelle, keine LED.</p>"
-  },
-  {
-   "topic": "s2",
    "q": "Was bedeutet „Low Water Peak“ (G.652C/D)?",
    "a": "<p>Bei normaler Faser verursachen OH⁻-Ionen eine Dämpfungsspitze bei 1383 nm. Low-Water-Peak-Fasern entschärfen sie, sodass der ganze Bereich <b>1260–1625 nm</b> nutzbar ist. Das ist wichtig für CWDM.</p><p>G.657 dagegen steht für biegeunempfindliche Faser.</p>"
-  },
-  {
-   "topic": "s2",
-   "q": "Nenne die vier Glasfaser-Steckertypen und ihre Verbreitung.",
-   "a": "<ul><li><b>LC</b>: 1,25 mm Ferrule, ~65 %</li><li><b>SC</b>: 2,5 mm Ferrule, ~25 %</li><li><b>MTP/MPO</b>: 12, 24+ Fasern, ~10 %, Rechenzentren 40/100G</li><li><b>ST/FC</b>: legacy, ~0 %</li></ul>"
   },
   {
    "topic": "s2",
@@ -143,11 +113,6 @@
    "topic": "s2",
    "q": "SWDM und LWDM: Wofür?",
    "a": "<ul><li><b>SWDM</b>: Multimode OM4/OM5, 850–950 nm, 4 Kanäle à 30 nm, 150 m, günstig → Rechenzentrum</li><li><b>LWDM</b>: Singlemode OS2, 1260–1330 nm, 4 Kanäle à 4 nm, 10 km → LAN/WAN</li></ul>"
-  },
-  {
-   "topic": "s2",
-   "q": "Welchen Anteil am weltweiten Datenverkehr tragen Seekabel?",
-   "a": "<p><b>Über 97 %</b>, nicht die Satelliten.</p><p>Mehr als 600 Systeme mit über 1,5 Mio. km; 71 % der Kapazität nutzen Amazon, Google, Meta und Microsoft. Seekabel sind kritische Infrastruktur (Sabotage, Datenhoheit).</p>"
   },
   {
    "topic": "s2",
@@ -330,11 +295,6 @@
    "a": "<table><tr><th></th><th>Klassisch</th><th>SD-Overlay</th></tr>\n<tr><td>Steuerung</td><td>dezentral pro PE</td><td>zentral (Controller, LSO)</td></tr>\n<tr><td>Provisionierung</td><td>manuell per CLI</td><td>automatisiert (Netconf/YANG, REST)</td></tr>\n<tr><td>MAC-Learning</td><td>Flooding</td><td>BGP Control Plane</td></tr>\n<tr><td>Redundanz</td><td>STP, MC-LAG</td><td>ESI + DF</td></tr></table>"
   },
   {
-   "topic": "evpn",
-   "q": "(Zur Sicherheit) Welche vier MEF-Diensttypen gibt es?",
-   "a": "<ul><li><b>E-Line:</b> Punkt-zu-Punkt (1↔1)</li><li><b>E-LAN:</b> Multipoint (n↔n)</li><li><b>E-Tree:</b> Root-Leaf, Hub-and-Spoke (1↔n)</li><li><b>E-Access:</b> Zugang zwischen Carriern (UNI↔ENNI)</li></ul><div class=\"tip warn\">Carrier Ethernet ist gestrichen, „MEF“ steht aber handschriftlich auf dem Blatt zu Session 1.</div>"
-  },
-  {
    "topic": "bgp",
    "q": "Was ist ein Autonomes System (AS)?",
    "a": "<p>Eine Menge von Routern und Netzen unter <b>gemeinsamer Verwaltung</b> mit einheitlicher Routing-Policy. Was intern läuft (IGP), interessiert BGP nicht.</p>"
@@ -466,31 +426,6 @@
   },
   {
    "topic": "sdwan",
-   "q": "Nenne die vier Ansprüche an ein modernes SD-WAN.",
-   "a": "<ol><li><b>Secure Elastic Connectivity</b></li><li><b>Cloud-first Approach</b></li><li><b>Application Quality of Experience (AppQoE)</b></li><li><b>Agile Operations</b></li></ol>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "Secure Elastic Connectivity: Was heißt „Secure“, was „Elastic“?",
-   "a": "<ul><li><b>Secure:</b> Ende-zu-Ende-Verschlüsselung (IPsec, TLS), integrierte Sicherheit</li><li><b>Elastic:</b> Transportunabhängigkeit, dynamisches Traffic Management, Skalierung, automatisches Failover auf andere Pfade</li></ul><p>Vorteil: günstiges Internet + MPLS statt teurem Nur-MPLS.</p>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "Cloud-first Approach: Was bedeutet das (und was nicht)?",
-   "a": "<p>Cloud ist die <b>bevorzugte</b> Option, nicht Cloud-only.</p><p>Mittel: Direct Internet Access statt Backhauling, Performance-Monitoring, Cloud OnRamp, zentrale Orchestrierung.</p><p>SD-WAN garantiert keine optimale Cloud-Performance, es bemüht sich nur darum.</p>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "AppQoE: aktive vs. passive Messung?",
-   "a": "<p>AppQoE optimiert die Anwendungsleistung aus Sicht des Nutzers.</p><ul><li><b>Aktiv:</b> synthetischer Testverkehr (Probes)</li><li><b>Passiv:</b> Auswertung des echten Anwendungsverkehrs</li></ul>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "Welche Risiken haben Agile Operations?",
-   "a": "<ul><li>Abhängigkeit vom Orchestrator (sein Ausfall darf den Datenverkehr nicht stoppen)</li><li>automatisierte Fehlkonfiguration an vielen Standorten gleichzeitig</li><li>Legacy-Geräte</li><li>Compliance (RBAC, Audit-Logs)</li></ul>"
-  },
-  {
-   "topic": "sdwan",
    "q": "Load Balancing: A+B vs. A+A?",
    "a": "<ul><li><b>A+B (klassisch):</b> Backup-Leitung wird nur bei Ausfall genutzt</li><li><b>A+A (SD-WAN):</b> beide Leitungen werden gleichzeitig genutzt</li></ul><p>Varianten: Per-Session Load Sharing, Per-Session Weighted, Application Pinning, Application-Aware Routing.</p>"
   },
@@ -503,16 +438,6 @@
    "topic": "sdwan",
    "q": "Direct Internet Access vs. Backhauling?",
    "a": "<ul><li><b>Backhauling:</b> Cloud-/SaaS-Verkehr geht erst zum zentralen Rechenzentrum und von dort ins Internet → höhere Latenz, Last auf der Zentrale</li><li><b>DIA:</b> lokaler Breakout direkt am Standort ins Internet</li></ul>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "Was ist End-to-End Segmentation?",
-   "a": "<p>Logisch getrennte Segmente (z. B. Mitarbeiter, Gäste, IoT, kritische Systeme) werden durchgängig über das Overlay getrennt geführt, vom Standort bis zum Ziel.</p>"
-  },
-  {
-   "topic": "sdwan",
-   "q": "Fully Managed Network: CapEx vs. OpEx?",
-   "a": "<p>Der Hersteller betreibt das Netz (z. B. Cisco Meraki).</p><ul><li><b>CapEx:</b> Investition, über Jahre abgeschrieben (klassisch: eigene Hardware)</li><li><b>OpEx:</b> laufende Betriebsausgaben, sofort Aufwand (Managed Service)</li></ul><p>Vorteil: weniger eigenes Personal. Nachteil: langfristig teurer.</p>"
   },
   {
    "topic": "zt",
