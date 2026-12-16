@@ -347,7 +347,7 @@
   {
    "topic": "log",
    "q": "Wie funktioniert das Schattenspeicher-Konzept (Shadow Paging)?",
-   "a": "<p>Zwei Seitentabellen: <b>Master</b> (nur abgeschlossene TAs) und <b>Shadow</b> (Änderungen der laufenden TA auf Seitenkopien). Zu Beginn zeigen beide auf dieselben Seiten; bei Änderung entsteht eine Schattenkopie.</p><p>Bei COMMIT wird die <b>Database Root</b> atomar auf die Schattentabelle umgesetzt. Entspricht im Prinzip No-Steal/Force.</p>"
+   "a": "<p><b>Grundidee:</b> Eine Seite wird nie an ihrer Stelle überschrieben. Die Transaktion ändert nur <b>Kopien</b>; der alte, gültige Stand bleibt unangetastet, bis sie fertig ist.</p><ol><li><b>Start:</b> Master- und Schattenseitentabelle zeigen auf dieselben Seiten.</li><li><b>Erste Änderung an Seite P:</b> P wird an eine freie Stelle kopiert, die Änderung landet in der Kopie. Nur die <b>Schattentabelle</b> zeigt auf die Kopie, die Mastertabelle weiter aufs Original.</li><li><b>COMMIT:</b> Kopien und Schattentabelle auf die Platte schreiben, dann den Zeiger der <b>Database Root</b> mit <i>einem</i> atomaren Schreibvorgang auf die Schattentabelle umsetzen. Sie ist ab jetzt der neue Master.</li><li><b>ABORT oder Absturz vor dem Umsetzen:</b> Die Root zeigt noch auf den alten Master, die Kopien werden einfach verworfen.</li></ol><div class=\"tip\">Das Umsetzen des Root-Zeigers <i>ist</i> der Commit, daher braucht es weder UNDO noch REDO. Alltagsvergleich: an einer Kopie des Dokuments arbeiten und erst am Ende das Original durch Umbenennen ersetzen. Im Prinzip No-Steal (nichts Unbestätigtes im gültigen Bestand) + Force (alles vor dem Commit auf der Platte).</div>"
   },
   {
    "topic": "log",
